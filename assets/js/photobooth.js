@@ -1,13 +1,23 @@
 // Memory Booth: (1) the looping animation plays only while it is on screen, and never for a visitor who asked for less motion (the poster stays);
+//     The files are attached only then: with a <source> in the page Safari's engine kept the whole page "loading" for ever (measured 2026-12-25).
 // (2) the "Photobooth inquiry" button on the pricing page opens the inquiry form with the offer filled in (the same way the package buttons do).
 (() => {
   const en = new URLSearchParams(location.search).get('lang') === 'en' || location.pathname.startsWith('/en/');
 
   const video = document.querySelector('[data-pb-video]');
+  const attach = () => {
+    const base = video.getAttribute('data-pb-video');
+    if (!base || video.childElementCount) return;
+    for (const kind of ['webm', 'mp4']) {
+      const source = document.createElement('source');
+      source.src = `${base}.${kind}`; source.type = `video/${kind}`;
+      video.append(source);
+    }
+  };
   if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     const watcher = new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting) video.play().catch(() => {});           // a blocked autoplay just leaves the poster
+        if (entry.isIntersecting) { attach(); video.play().catch(() => {}); }           // a blocked autoplay just leaves the poster
         else video.pause();
       }
     }, { threshold: 0.3 });
