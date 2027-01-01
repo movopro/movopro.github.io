@@ -519,7 +519,7 @@
 <button aria-label="Next month" class="cal-btn" id="nextMonth" type="button">›</button>
 </div>
 <div class="year-switch">
-<button class="year-toggle" id="yearToggle" type="button">2027</button>
+<button class="year-toggle" id="yearToggle" type="button">Next year</button>
 </div>
 <div class="weekdays">
 <div>Mon</div>
@@ -554,17 +554,13 @@
     (function () {
       // Which dates are taken is not written in this page: it lives in /data/availability.json (edited from the MARVIS
       // dashboard or by hand), so changing the calendar is a data change and never a page change. A date that is
-      // not listed is open. The months offered per year stay here.
-      const calendarData = {
-        2026: {
-          minView: new Date(2026, 7, 1),
-          maxView: new Date(2026, 11, 1)
-        },
-        2027: {
-          minView: new Date(2027, 0, 1),
-          maxView: new Date(2027, 11, 1)
-        }
-      };
+      // not listed is open.
+      // The years offered are this one and the next, counted from today: a year that is over is never shown.
+      const thisYear = new Date().getFullYear();
+      const calendarData = Object.fromEntries([thisYear, thisYear + 1].map((year) => [year, {
+        minView: new Date(year, 0, 1),
+        maxView: new Date(year, 11, 1)
+      }]));
       let statusByDate = null;   // null until the data has loaded (or if it could not be loaded)
 
       const isEnglish = new URLSearchParams(location.search).get('lang') === 'en' || location.pathname.startsWith('/en/');
@@ -757,6 +753,7 @@ const notice = document.getElementById('calendarNotice');
       }
 
       view = getDefaultView();
+      updateButtons();   // the year on the button does not wait for the data, and is there when the data never comes
       load();
     })();
   </script>
